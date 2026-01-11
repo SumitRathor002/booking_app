@@ -1,0 +1,14 @@
+[project]
+name = "booking-app"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.0",
+    "djangorestframework>=3.16.1",
+    "djangorestframework-simplejwt[crypto]>=5.5.1",
+    "drf-spectacular>=0.29.0",
+    "psycopg2-binary>=2.9.11",
+    "redis>=7.1.0",
+]

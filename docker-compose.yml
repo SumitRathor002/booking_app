@@ -1,0 +1,67 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: postgres
+    environment:
+      POSTGRES_DB: booking
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: 12345678
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myuser -d booking"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+   # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: hotel_booking_redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    command: >
+      sh -c "
+      if [ ! -f seed_data.json ]; then
+        echo 'Generating seed data...';
+        python scripts/generate_seed_data.py --hotels 300 --locations 30 ;
+      fi &&
+      uv run manage.py makemigrations booking &&
+      uv run manage.py migrate &&
+      uv run manage.py createsuperuser --noinput || true &&
+      uv run manage.py seed_data --clear &&
+      uv run manage.py runserver 0.0.0.0:8000
+      "
+    container_name: django
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: booking
+      DATABASE_USER: myuser
+      DATABASE_PASSWORD: 12345678
+
+      REDIS_URL: redis://redis:6379/0 
+
+      DJANGO_SUPERUSER_USERNAME: admin
+      DJANGO_SUPERUSER_EMAIL: admin@example.com
+      DJANGO_SUPERUSER_PASSWORD: admin123
+
