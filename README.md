@@ -83,6 +83,11 @@ Total = (number_of_days × price_per_night) + (remaining_hours × price_per_hour
 - `POST /api/reservations/check_in/` - Check-in to reservation
 - `POST /api/reservations/check_out/` - Check-out from reservation
 
+
+## Database Entity Relationship Diagram
+![Database ERD](./hourly-hotel-booking-app-ERD.png)
+*The ERD shows the complete database schema including relationships between Hotels, Rooms, RoomTypes, Bookings, Reservations, and Guest Details.*
+
 ## Setup & Installation
 
 ### Docker Setup (Recommended)
